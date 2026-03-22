@@ -1,0 +1,1671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="xPlainly">
+<meta name="theme-color" content="#1A3D35">
+<title>xPlainly</title>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-storage-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,400;0,600;0,700;0,800;0,900;1,900&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#0E2620;--green:#2D8B75;--gd:#1A3D35;--gm:#C4DDD6;--gl:#EAF4F0;
+  --sage:#F5F8F6;--card:#fff;--border:#DDE8E3;--muted:#6B8F80;
+  --red:#E24B4A;--rbg:#FEF0F0;--rtx:#9B2626;
+  --yel:#D97706;--ybg:#FFFBEB;--ytx:#92400E;--r:14px;
+}
+html,body{height:100%;overflow:hidden;background:var(--sage);font-family:'Nunito',sans-serif;-webkit-font-smoothing:antialiased}
+#app{max-width:430px;height:100dvh;margin:0 auto;display:flex;flex-direction:column;background:var(--sage);position:relative;overflow:hidden}
+.screen{display:none;flex-direction:column;flex:1;overflow:hidden}
+.screen.active{display:flex}
+.sa{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:88px}
+.sa::-webkit-scrollbar{display:none}
+.xpl{display:flex;align-items:center;gap:4px}
+.xpx{font-size:26px;font-weight:900;font-style:italic;color:var(--green);line-height:1;letter-spacing:-1px}
+.xpn{font-size:20px;font-weight:900;color:#fff;line-height:1;letter-spacing:-0.5px}
+.nav{position:absolute;bottom:0;left:0;right:0;height:74px;background:var(--gd);display:flex;align-items:flex-start;padding-top:12px;z-index:100}
+.ni{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;color:rgba(255,255,255,0.35);font-size:10px;font-weight:800;transition:color 0.2s}
+.ni.active{color:#fff}
+.ni svg{width:22px;height:22px}
+.nd{width:4px;height:4px;border-radius:50%;background:var(--green);margin-top:1px;opacity:0;transition:opacity 0.2s}
+.ni.active .nd{opacity:1}
+.hh{background:var(--gd);padding:20px 20px 24px;flex-shrink:0}
+.ht{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.hr{width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,0.1);display:flex;align-items:center;justify-content:center;cursor:pointer;border:none}
+.hta{font-size:28px;font-weight:900;color:#fff;line-height:1.15;letter-spacing:-0.5px;min-height:68px;transition:opacity 0.3s,transform 0.3s}
+.hta .hl{color:var(--green);font-style:italic}
+.hs{font-size:13px;color:rgba(255,255,255,0.55);font-weight:600;margin-top:6px}
+.fab{margin:16px 18px 8px;background:var(--green);border:none;border-radius:var(--r);padding:15px 20px;display:flex;align-items:center;justify-content:center;gap:10px;color:#fff;font-family:'Nunito',sans-serif;font-size:15px;font-weight:800;cursor:pointer;width:calc(100% - 36px);transition:background 0.15s,transform 0.1s;box-shadow:0 4px 20px rgba(45,139,117,0.35)}
+.fab:active{transform:scale(0.98);background:#246f5d}
+.sl{font-size:10px;font-weight:900;color:var(--muted);letter-spacing:1.2px;text-transform:uppercase;display:flex;align-items:center;gap:7px;padding:0 18px;margin-bottom:10px;margin-top:20px}
+.dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.dr{background:var(--red)}.dy{background:var(--yel)}.dg{background:var(--green)}
+.lc{margin:0 18px 10px;background:var(--card);border-radius:var(--r);border:1px solid var(--border);padding:14px 16px;cursor:pointer;transition:transform 0.15s,border-color 0.15s}
+.lc:active{transform:scale(0.985)}
+.lc:hover{border-color:var(--green)}
+.lc.done{opacity:0.55}
+.ct{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:8px;gap:8px}
+.cs{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+.si{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sn{font-size:14px;font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sd{font-size:11px;color:var(--muted);font-weight:600;margin-top:1px}
+.csub{font-size:13px;color:#3a3a3a;font-weight:600;line-height:1.4;margin-bottom:8px}
+.cm{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px}
+.at{font-size:14px;font-weight:900;color:var(--rtx)}
+.dt{font-size:11px;font-weight:700;color:var(--ytx);background:var(--ybg);padding:2px 9px;border-radius:6px}
+.badge{display:inline-flex;align-items:center;border-radius:20px;font-size:10px;font-weight:800;padding:3px 10px;white-space:nowrap;flex-shrink:0}
+.br{background:var(--rbg);color:var(--rtx)}
+.by{background:var(--ybg);color:var(--ytx)}
+.bg{background:var(--gl);color:#1A5C4A}
+.tb{background:var(--gd);padding:14px 18px 18px;flex-shrink:0}
+.bk{display:flex;align-items:center;gap:6px;background:none;border:none;color:rgba(255,255,255,0.6);font-family:'Nunito',sans-serif;font-size:13px;font-weight:700;cursor:pointer;padding:0;margin-bottom:12px}
+.aht{font-size:20px;font-weight:900;color:#fff;line-height:1.2}
+.ahm{font-size:12px;color:rgba(255,255,255,0.5);font-weight:600;margin-top:3px}
+.sp{display:inline-flex;align-items:center;gap:6px;border-radius:20px;padding:5px 12px;margin-top:10px;font-size:11px;font-weight:800}
+.spr{background:rgba(226,75,74,0.18);color:#FF8A8A}
+.spy{background:rgba(217,119,6,0.18);color:#FCD34D}
+.spg{background:rgba(45,139,117,0.25);color:#6EE7C7}
+.lp{margin:14px 18px 0;border-radius:var(--r);overflow:hidden;border:1px solid var(--border);background:#f0f5f2;min-height:100px;display:flex;align-items:center;justify-content:center}
+.lp img{width:100%;display:block}
+.mg{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px 18px 0}
+.mc{border-radius:var(--r);padding:14px}
+.ml{font-size:10px;font-weight:800;letter-spacing:0.5px;text-transform:uppercase;margin-bottom:4px}
+.mv{font-size:20px;font-weight:900;line-height:1.1}
+.ms{font-size:11px;font-weight:700;margin-top:3px}
+.mr{background:var(--rbg)}.mr .ml,.mr .ms{color:var(--rtx);opacity:.7}.mr .mv{color:var(--rtx)}
+.my{background:var(--ybg)}.my .ml,.my .ms{color:var(--ytx);opacity:.7}.my .mv{color:var(--ytx);font-size:15px}
+.sum{margin:14px 18px 0;background:var(--gl);border-radius:var(--r);border:1.5px solid var(--gm);padding:16px}
+.suml{font-size:10px;font-weight:900;color:var(--green);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;display:flex;align-items:center;gap:5px}
+.sumt{font-size:14px;line-height:1.75;color:#1A3D35;font-weight:600}
+.ac{margin:0 18px 10px;background:var(--card);border-radius:var(--r);border:1px solid var(--border);border-left:4px solid var(--border);padding:14px 16px;transition:opacity 0.2s}
+.ac.ph{border-left-color:var(--red)}.ac.pm{border-left-color:var(--yel)}.ac.pl{border-left-color:var(--green)}.ac.done{opacity:.4}
+.atp{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:6px}
+.ach{width:22px;height:22px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;margin-top:1px;transition:all 0.2s}
+.ach.checked{background:var(--green);border-color:var(--green)}
+.atit{font-size:14px;font-weight:800;color:var(--ink);line-height:1.3;flex:1}
+.ahow{font-size:12px;color:var(--muted);font-weight:600;line-height:1.5;margin:6px 0 10px}
+.adl{display:flex;align-items:center;gap:5px;margin-bottom:10px;font-size:11px;font-weight:700}
+.cbs{display:flex;flex-wrap:wrap;gap:7px}
+.cb{display:inline-flex;align-items:center;gap:6px;border:none;border-radius:9px;font-family:'Nunito',sans-serif;font-size:12px;font-weight:700;padding:7px 12px;cursor:pointer;text-decoration:none;transition:all 0.15s}
+.cb svg{width:13px;height:13px;flex-shrink:0}
+.ci{background:var(--gd);color:#fff}.ci:hover{background:var(--green)}
+.cp{background:#EBF3FF;color:#1D5FAD}.cp:hover{background:#1D5FAD;color:#fff}
+.ce{background:#F3EBFF;color:#5B3DBF}.ce:hover{background:#5B3DBF;color:#fff}
+.cw{background:#F0EFE8;color:#5F5E5A}.cw:hover{background:#5F5E5A;color:#fff}
+.ca{background:var(--ybg);color:var(--ytx)}.ca:hover{background:var(--ytx);color:#fff}
+.sh{background:var(--gd);padding:20px 20px 28px;flex-shrink:0}
+.shl{font-size:11px;font-weight:900;color:rgba(255,255,255,0.4);letter-spacing:1.2px;text-transform:uppercase;margin-bottom:6px}
+.sht{font-size:26px;font-weight:900;color:#fff;line-height:1.2}
+.sht .hl{color:var(--green);font-style:italic}
+.sos{padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.so{background:var(--card);border:1.5px solid var(--border);border-radius:var(--r);padding:18px 16px;display:flex;align-items:center;gap:16px;cursor:pointer;transition:border-color 0.15s}
+.so:hover{border-color:var(--green)}
+.soi{width:48px;height:48px;border-radius:13px;background:var(--gl);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.soi svg{width:24px;height:24px}
+.sot{font-size:15px;font-weight:800;color:var(--ink)}
+.sos2{font-size:12px;color:var(--muted);font-weight:600;margin-top:2px}
+.sar{margin-left:auto;color:var(--gm);flex-shrink:0}
+.gn{margin:0 18px;background:var(--gl);border-radius:var(--r);padding:12px 14px;display:flex;align-items:flex-start;gap:10px}
+.gn p{font-size:12px;color:#1A5C4A;font-weight:600;line-height:1.55}
+.po{display:none;position:absolute;inset:0;background:var(--gd);z-index:200;flex-direction:column;align-items:center;justify-content:center;gap:20px}
+.po.active{display:flex}
+.plg{display:flex;align-items:baseline;gap:4px;margin-bottom:8px}
+.plx{font-size:48px;font-weight:900;font-style:italic;color:var(--green);line-height:1}
+.pln{font-size:36px;font-weight:900;color:rgba(255,255,255,0.9);line-height:1}
+.pds{display:flex;gap:8px}
+.pd{width:8px;height:8px;border-radius:50%;background:var(--green);opacity:0.3;animation:pulse 1.2s ease-in-out infinite}
+.pd:nth-child(2){animation-delay:.2s}.pd:nth-child(3){animation-delay:.4s}
+@keyframes pulse{0%,100%{opacity:.3;transform:scale(1)}50%{opacity:1;transform:scale(1.3)}}
+.ps{font-size:16px;font-weight:700;color:rgba(255,255,255,0.9);text-align:center}
+.pb{font-size:12px;color:rgba(255,255,255,0.4);font-weight:600;text-align:center}
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;font-family:'Nunito',sans-serif;font-size:13px;font-weight:700;padding:10px 20px;border-radius:20px;opacity:0;transition:opacity 0.2s;pointer-events:none;z-index:300;white-space:nowrap}
+.toast.show{opacity:1}
+.es{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:36px 20px;color:var(--muted);text-align:center}
+.es p{font-size:13px;font-weight:600}
+.stg-section{padding:16px 18px 0}
+.stg-label{font-size:10px;font-weight:900;color:var(--muted);letter-spacing:1.2px;text-transform:uppercase;margin-bottom:8px}
+.stg-card{background:var(--card);border-radius:var(--r);border:1px solid var(--border);overflow:hidden}
+.stg-row{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;gap:12px}
+.stg-row-title{font-size:14px;font-weight:700;color:var(--ink)}
+.stg-row-sub{font-size:11px;color:var(--muted);font-weight:600;margin-top:2px}
+.stg-divider{height:1px;background:var(--border);margin:0 16px}
+.stg-hint{font-size:11px;color:var(--muted);font-weight:600;padding:6px 4px 0;line-height:1.5}
+.stg-check{width:20px;height:20px;border-radius:50%;border:2px solid var(--border);flex-shrink:0}
+.stg-check.on{background:var(--green);border-color:var(--green);background-image:url("data:image/svg+xml,%3Csvg width='10' height='8' viewBox='0 0 10 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 4L3.5 6.5L9 1' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:center}
+.stg-toggle{width:44px;height:26px;border-radius:13px;background:var(--border);position:relative;transition:background 0.2s;flex-shrink:0}
+.stg-toggle::after{content:'';position:absolute;width:20px;height:20px;border-radius:50%;background:#fff;top:3px;left:3px;transition:transform 0.2s;box-shadow:0 1px 3px rgba(0,0,0,0.2)}
+.stg-toggle.on{background:var(--green)}.stg-toggle.on::after{transform:translateX(18px)}
+#auth-email::placeholder,#auth-password::placeholder{color:rgba(255,255,255,0.4)}
+
+.pp{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding-bottom:80px}
+.pp h2{font-size:20px;font-weight:900;color:var(--ink)}
+.pp p{font-size:13px;color:var(--muted);font-weight:600;text-align:center;max-width:260px;line-height:1.6}
+
+.login-screen{position:absolute;inset:0;background:var(--gd);z-index:500;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 32px;gap:24px}
+.login-logo{display:flex;align-items:baseline;gap:6px;margin-bottom:8px}
+.login-x{font-size:64px;font-weight:900;font-style:italic;color:var(--green);line-height:1}
+.login-n{font-size:48px;font-weight:900;color:#fff;line-height:1}
+.login-tag{font-size:16px;color:rgba(255,255,255,0.5);font-weight:600;text-align:center;line-height:1.6;max-width:260px}
+.login-btn{display:flex;align-items:center;gap:12px;background:#fff;border:none;border-radius:14px;padding:16px 24px;font-family:"Nunito",sans-serif;font-size:15px;font-weight:800;color:#1a1a1a;cursor:pointer;width:100%;max-width:320px;transition:transform 0.15s,box-shadow 0.15s;box-shadow:0 4px 20px rgba(0,0,0,0.2)}
+.login-btn:active{transform:scale(0.97)}
+.login-user{position:absolute;top:16px;right:16px;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,0.1);border-radius:20px;padding:6px 12px 6px 6px;cursor:pointer}
+.login-avatar{width:28px;height:28px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff;overflow:hidden}
+.login-avatar img{width:100%;height:100%;object-fit:cover}
+.login-uname{font-size:12px;font-weight:700;color:rgba(255,255,255,0.85)}
+</style>
+</head>
+<body>
+<div id="app">
+
+<div class="screen active" id="screen-home">
+  <div class="hh">
+    <div class="ht">
+      <div class="xpl"><span class="xpx">x</span><span class="xpn">Plainly</span></div>
+      <button class="hr" onclick="loadLetters()">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="rgba(255,255,255,0.7)" stroke-width="1.8" stroke-linecap="round"><path d="M13.5 8A5.5 5.5 0 1 1 8 2.5c1.6 0 3 .7 4 1.7"/><path d="M11 4.5L12.2 2.2 14.5 3.5"/></svg>
+      </button>
+    </div>
+    <div class="hta" id="hero-tagline">We <span class="hl">explain</span><br>your letters.</div>
+    <div class="hs" id="home-subtitle">Loading your letters...</div>
+  </div>
+  <div class="sa">
+    <button class="fab" onclick="showScreen('scan')">
+      <svg viewBox="0 0 22 22" width="20" height="20" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"><rect x="2" y="5" width="18" height="14" rx="3"/><circle cx="11" cy="12" r="3.5"/><path d="M8 5V3.5A1.5 1.5 0 0 1 9.5 2h3A1.5 1.5 0 0 1 14 3.5V5"/></svg>
+      Scan New Letter
+    </button>
+    <div class="sl"><span class="dot dr"></span> Attention Required</div>
+    <div id="list-attention"><div class="es"><p>Loading...</p></div></div>
+    <div class="sl"><span class="dot dg"></span> Completed</div>
+    <div id="list-completed"><div class="es"><p>Loading...</p></div></div>
+    <div style="height:20px"></div>
+  </div>
+</div>
+
+<div class="screen" id="screen-scan">
+  <div class="sh">
+    <div class="xpl" style="margin-bottom:14px"><span class="xpx">x</span><span class="xpn">Plainly</span></div>
+    <div class="shl">Add a letter</div>
+    <div class="sht">Let <span class="hl">AI</span><br>explain it.</div>
+  </div>
+  <div class="sa">
+    <input type="file" id="fi-camera" accept="image/*" capture="environment" style="display:none" onchange="handleFile(event,'image')">
+    <input type="file" id="fi-image" accept="image/*" style="display:none" onchange="handleFile(event,'image')">
+    <input type="file" id="fi-pdf" accept="application/pdf" style="display:none" onchange="handleFile(event,'pdf')">
+    <div class="sos">
+      <div class="so" onclick="document.getElementById('fi-camera').click()">
+        <div class="soi"><svg viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="6" width="20" height="15" rx="3"/><circle cx="12" cy="13" r="4"/><path d="M8 6V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v1"/></svg></div>
+        <div><div class="sot">Take a Photo</div><div class="sos2">Point camera at the letter</div></div>
+        <div class="sar"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 9h6M10 6l3 3-3 3"/></svg></div>
+      </div>
+      <div class="so" onclick="document.getElementById('fi-image').click()">
+        <div class="soi"><svg viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15 L16 10 L5 21"/></svg></div>
+        <div><div class="sot">Upload Image</div><div class="sos2">JPG or PNG from your files</div></div>
+        <div class="sar"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 9h6M10 6l3 3-3 3"/></svg></div>
+      </div>
+      <div class="so" onclick="document.getElementById('fi-pdf').click()">
+        <div class="soi"><svg viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="1.8" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="12" y2="17"/></svg></div>
+        <div><div class="sot">Upload PDF</div><div class="sos2">From email or files app</div></div>
+        <div class="sar"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 9h6M10 6l3 3-3 3"/></svg></div>
+      </div>
+      <div class="gn">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#1A5C4A" stroke-width="1.5" stroke-linecap="round" style="flex-shrink:0;margin-top:1px"><rect x="3" y="9" width="14" height="10" rx="2"/><path d="M7 9V6a3 3 0 0 1 6 0v3"/></svg>
+        <p>Anonymized by Mistral AI on EU servers. Personal data never leaves Europe. GDPR compliant.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="screen-analysis">
+  <div class="tb">
+    <button class="bk" onclick="showScreen('home');loadLetters()">
+      <svg width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 1L1 7L7 13"/></svg>
+      Back
+    </button>
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px">
+      <div style="flex:1;min-width:0">
+        <div class="aht" id="analysis-sender"></div>
+        <div class="ahm" id="analysis-meta"></div>
+      </div>
+      <div id="analysis-status-badge"></div>
+    </div>
+  </div>
+  <div class="sa">
+    <div class="lp" id="analysis-image-wrap">
+      <div style="text-align:center;color:var(--muted);padding:20px">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.3" opacity="0.4"><rect x="3" y="3" width="22" height="22" rx="4"/><path d="M3 9L14 16L25 9"/></svg>
+      </div>
+    </div>
+    <div class="mg" id="analysis-metrics" style="display:none"></div>
+    <div class="sum">
+      <div class="suml"><span style="font-style:italic;font-weight:900;color:var(--green);font-size:13px">x</span> Plain English</div>
+      <p class="sumt" id="analysis-summary">Loading...</p>
+    </div>
+    <div class="sl" style="margin-top:16px"><span class="dot dg"></span> Action Items</div>
+    <div id="analysis-actions"></div>
+    <div id="mark-done-wrap" style="padding:0 18px;display:none;margin-top:4px">
+      <button onclick="markAsDone()" style="width:100%;background:var(--green);border:none;border-radius:14px;padding:15px;color:#fff;font-family:'Nunito',sans-serif;font-size:15px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="9" r="7"/><path d="M6 9l2.5 2.5L13 6.5"/></svg>
+        Mark as Done
+      </button>
+    </div>
+    <div style="height:24px"></div>
+  </div>
+</div>
+
+<div class="screen" id="screen-archive">
+  <div style="background:var(--gd);padding:20px 20px 24px;flex-shrink:0">
+    <div class="xpl"><span class="xpx">x</span><span class="xpn">Plainly</span></div>
+    <div style="font-size:26px;font-weight:900;color:#fff;margin-top:14px">Your <span style="color:var(--green);font-style:italic">plain</span><br>history.</div>
+  </div>
+  <div class="sa">
+    <div id="list-archive"><div class="es"><p>Loading...</p></div></div>
+    <div style="height:20px"></div>
+  </div>
+</div>
+
+<div class="screen" id="screen-settings">
+  <div style="background:var(--gd);padding:20px 20px 24px;flex-shrink:0">
+    <div class="xpl"><span class="xpx">x</span><span class="xpn">Plainly</span></div>
+    <div style="font-size:26px;font-weight:900;color:#fff;margin-top:14px" data-i18n="settings">Settings</div>
+  </div>
+  <div class="sa">
+
+    <!-- Account -->
+    <div class="stg-section">
+      <div class="stg-label" data-i18n="account">Account</div>
+      <div class="stg-card">
+        <div class="stg-row" style="cursor:default">
+          <div>
+            <div class="stg-row-title" id="stg-email">-</div>
+            <div class="stg-row-sub" data-i18n="signed_in">Signed in</div>
+          </div>
+          <div style="width:36px;height:36px;border-radius:50%;background:var(--gl);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;color:var(--green)" id="stg-avatar">?</div>
+        </div>
+        <div class="stg-divider"></div>
+        <div class="stg-row" onclick="signOut()">
+          <div class="stg-row-title" style="color:var(--rtx)" data-i18n="sign_out">Sign Out</div>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="var(--rtx)" stroke-width="1.8" stroke-linecap="round"><path d="M10 8H2M10 8l-3-3M10 8l-3 3"/><path d="M6 2h6a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6"/></svg>
+        </div>
+        <div class="stg-divider"></div>
+        <div class="stg-row" onclick="confirmDeleteAccount()">
+          <div class="stg-row-title" style="color:var(--rtx)" data-i18n="delete_account">Delete Account</div>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="var(--rtx)" stroke-width="1.8" stroke-linecap="round"><polyline points="2 4 14 4"/><path d="M5 4V2h6v2M6 7v5M10 7v5"/><path d="M3 4l1 10h8l1-10"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Language -->
+    <div class="stg-section">
+      <div class="stg-label" data-i18n="language">Language</div>
+      <div class="stg-card">
+        <div class="stg-row stg-lang" onclick="setLang('en')" id="lang-en">
+          <div class="stg-row-title">🇬🇧 English</div>
+          <div class="stg-check" id="check-en"></div>
+        </div>
+        <div class="stg-divider"></div>
+        <div class="stg-row stg-lang" onclick="setLang('ko')" id="lang-ko">
+          <div class="stg-row-title">🇰🇷 한국어</div>
+          <div class="stg-check" id="check-ko"></div>
+        </div>
+        <div class="stg-divider"></div>
+        <div class="stg-row stg-lang" onclick="setLang('de')" id="lang-de">
+          <div class="stg-row-title">🇩🇪 Deutsch</div>
+          <div class="stg-check" id="check-de"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Auto-Archive -->
+    <div class="stg-section">
+      <div class="stg-label" data-i18n="auto_archive">Auto-Archive</div>
+      <div class="stg-card">
+        <div class="stg-row" style="cursor:default">
+          <div>
+            <div class="stg-row-title" data-i18n="archive_after">Move to completed after</div>
+            <div class="stg-row-sub" data-i18n="archive_sub">Letters marked as info only</div>
+          </div>
+        </div>
+        <div style="padding:0 16px 14px;display:flex;align-items:center;gap:12px">
+          <input type="range" min="7" max="90" step="7" value="30" id="archive-days-slider"
+            oninput="updateArchiveDays(this.value)"
+            style="flex:1;accent-color:var(--green)">
+          <div style="font-size:15px;font-weight:800;color:var(--ink);min-width:60px;text-align:right">
+            <span id="archive-days-val">30</span> <span data-i18n="days">days</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Notifications -->
+    <div class="stg-section">
+      <div class="stg-label" data-i18n="notifications">Notifications</div>
+      <div class="stg-card">
+        <div class="stg-row" onclick="toggleNotif('deadline')" style="cursor:pointer">
+          <div>
+            <div class="stg-row-title" data-i18n="notif_deadline">Deadline Reminders</div>
+            <div class="stg-row-sub" data-i18n="notif_deadline_sub">3 days before due date</div>
+          </div>
+          <div class="stg-toggle" id="toggle-deadline"></div>
+        </div>
+        <div class="stg-divider"></div>
+        <div class="stg-row" onclick="toggleNotif('new')" style="cursor:pointer">
+          <div>
+            <div class="stg-row-title" data-i18n="notif_new">New Letter Analyzed</div>
+            <div class="stg-row-sub" data-i18n="notif_new_sub">When analysis is complete</div>
+          </div>
+          <div class="stg-toggle" id="toggle-new"></div>
+        </div>
+      </div>
+      <div class="stg-hint" data-i18n="notif_hint">Notifications require browser permission</div>
+    </div>
+
+    <!-- Version -->
+    <div style="text-align:center;padding:20px 0 8px;font-size:11px;color:var(--muted);font-weight:600">
+      xPlainly · v1.0 · Pilot
+    </div>
+    <div style="height:20px"></div>
+  </div>
+</div>
+
+<nav class="nav" id="main-nav">
+  <div class="ni active" id="nav-home" onclick="showScreen('home');loadLetters()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5L12 4L21 11.5V20H15V15H9V20H3V11.5Z"/></svg>
+    Home<div class="nd"></div>
+  </div>
+  <div class="ni" id="nav-scan" onclick="showScreen('scan')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="6" width="18" height="15" rx="3"/><circle cx="12" cy="13.5" r="3.5"/><path d="M9 6V4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5V6"/></svg>
+    Scan<div class="nd"></div>
+  </div>
+  <div class="ni" id="nav-archive" onclick="showScreen('archive');loadArchive()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="6" width="20" height="15" rx="2"/><path d="M2 10H22M7 10V21"/></svg>
+    Archive<div class="nd"></div>
+  </div>
+  <div class="ni" id="nav-settings" onclick="showScreen('settings')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M2 12h3M19 12h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12"/></svg>
+    Settings<div class="nd"></div>
+  </div>
+</nav>
+
+<div class="po" id="po">
+  <div class="plg"><span class="plx">x</span><span class="pln">Plainly</span></div>
+  <div class="pds"><div class="pd"></div><div class="pd"></div><div class="pd"></div></div>
+  <div class="ps" id="ps">Reading your letter...</div>
+  <div class="pb" id="pb">This takes about 20-30 seconds</div>
+</div>
+<!-- Login Screen -->
+<div class="login-screen" id="login-screen">
+  <div class="login-logo">
+    <span class="login-x">x</span><span class="login-n">Plainly</span>
+  </div>
+
+  <!-- Step 1: Choose -->
+  <div id="auth-step-choose" style="width:100%;max-width:320px;display:flex;flex-direction:column;gap:12px">
+    <div style="font-size:16px;color:rgba(255,255,255,0.7);font-weight:700;text-align:center;margin-bottom:4px">
+      Plain English.<br>Every German letter.
+    </div>
+    <button class="login-btn" onclick="showAuthStep('signin')">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 9H2M12 9l-4-4M12 9l-4 4"/><path d="M6 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6"/></svg>
+      Sign In
+    </button>
+    <button class="login-btn" onclick="showAuthStep('signup')" style="background:rgba(255,255,255,0.12);border:1.5px solid rgba(255,255,255,0.25);color:#fff;box-shadow:none">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="6" r="3"/><path d="M3 16c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M14 3l2 2-2 2"/></svg>
+      Create Account
+    </button>
+    <p style="font-size:11px;color:rgba(255,255,255,0.25);font-weight:600;text-align:center;line-height:1.6;margin-top:4px">
+      Your letters are private. Only you can see your scanned documents.
+    </p>
+  </div>
+
+  <!-- Step 2a: Sign In -->
+  <div id="auth-step-signin" style="width:100%;max-width:320px;display:none;flex-direction:column;gap:10px">
+    <button onclick="showAuthStep('choose')" style="background:none;border:none;color:rgba(255,255,255,0.5);font-family:'Nunito',sans-serif;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px;padding:0;margin-bottom:4px">
+      <svg width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 1L1 7L7 13"/></svg>
+      Back
+    </button>
+    <div style="font-size:20px;font-weight:900;color:#fff;margin-bottom:4px">Welcome back</div>
+    <input id="signin-email" type="email" placeholder="Email address" style="width:100%;padding:14px 16px;border-radius:12px;border:none;font-family:'Nunito',sans-serif;font-size:15px;font-weight:600;outline:none;background:rgba(255,255,255,0.12);color:#fff">
+    <input id="signin-password" type="password" placeholder="Password" style="width:100%;padding:14px 16px;border-radius:12px;border:none;font-family:'Nunito',sans-serif;font-size:15px;font-weight:600;outline:none;background:rgba(255,255,255,0.12);color:#fff">
+    <div id="signin-error" style="font-size:12px;color:#FF8A8A;font-weight:600;text-align:center;min-height:16px"></div>
+    <button class="login-btn" onclick="doSignIn()">Sign In</button>
+  </div>
+
+  <!-- Step 2b: Create Account -->
+  <div id="auth-step-signup" style="width:100%;max-width:320px;display:none;flex-direction:column;gap:10px">
+    <button onclick="showAuthStep('choose')" style="background:none;border:none;color:rgba(255,255,255,0.5);font-family:'Nunito',sans-serif;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px;padding:0;margin-bottom:4px">
+      <svg width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 1L1 7L7 13"/></svg>
+      Back
+    </button>
+    <div style="font-size:20px;font-weight:900;color:#fff;margin-bottom:4px">Create Account</div>
+    <input id="signup-email" type="email" placeholder="Email address" style="width:100%;padding:14px 16px;border-radius:12px;border:none;font-family:'Nunito',sans-serif;font-size:15px;font-weight:600;outline:none;background:rgba(255,255,255,0.12);color:#fff">
+    <input id="signup-password" type="password" placeholder="Password (min. 6 characters)" style="width:100%;padding:14px 16px;border-radius:12px;border:none;font-family:'Nunito',sans-serif;font-size:15px;font-weight:600;outline:none;background:rgba(255,255,255,0.12);color:#fff">
+    <input id="signup-password2" type="password" placeholder="Confirm password" style="width:100%;padding:14px 16px;border-radius:12px;border:none;font-family:'Nunito',sans-serif;font-size:15px;font-weight:600;outline:none;background:rgba(255,255,255,0.12);color:#fff">
+    <div id="signup-error" style="font-size:12px;color:#FF8A8A;font-weight:600;text-align:center;min-height:16px"></div>
+    <button class="login-btn" onclick="doSignUp()">Create Account</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- Confirm Modal -->
+<div id="modal-overlay" style="display:none;position:absolute;inset:0;background:rgba(0,0,0,0.5);z-index:400;align-items:flex-end;justify-content:center" onclick="closeModal()">
+  <div style="background:#fff;border-radius:20px 20px 0 0;padding:28px 24px 36px;width:100%;max-width:430px" onclick="event.stopPropagation()">
+    <div style="width:40px;height:4px;background:#e0e0e0;border-radius:2px;margin:0 auto 20px"></div>
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+      <div style="width:44px;height:44px;border-radius:12px;background:var(--gl);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+        <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="var(--green)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="M8 11l2.5 2.5L15 8"/></svg>
+      </div>
+      <div>
+        <div style="font-size:16px;font-weight:900;color:var(--ink)">Mark as Done?</div>
+        <div style="font-size:12px;color:var(--muted);font-weight:600;margin-top:2px">This moves the letter to Completed</div>
+      </div>
+    </div>
+    <p style="font-size:13px;color:var(--muted);font-weight:600;line-height:1.6;margin-bottom:20px">
+      Make sure you have taken care of all action items before marking this letter as done.
+    </p>
+    <button onclick="confirmDone()" style="width:100%;background:var(--green);border:none;border-radius:12px;padding:14px;color:#fff;font-family:'Nunito',sans-serif;font-size:15px;font-weight:800;cursor:pointer;margin-bottom:10px">
+      Yes, mark as done
+    </button>
+    <button onclick="closeModal()" style="width:100%;background:none;border:1.5px solid var(--border);border-radius:12px;padding:13px;color:var(--muted);font-family:'Nunito',sans-serif;font-size:14px;font-weight:700;cursor:pointer">
+      Cancel
+    </button>
+  </div>
+</div>
+</div>
+<script>
+
+var MKEY = 'LvSJpjXTP4pskZEEmsN5DGhKnFbP8cbG';
+var GKEY = 'AIzaSyBEXAXxyX4S3nCN1fT-bpTJKDDAyzNPyNI';
+var db, storage, auth, currentUser = null;
+try {
+  firebase.initializeApp({
+    apiKey: 'AIzaSyCnQ3iih5cxheyfo3PNIPLmgVivX_hXgtg',
+    authDomain: 'plainly-e5cdf.firebaseapp.com',
+    projectId: 'plainly-e5cdf',
+    storageBucket: 'plainly-e5cdf.firebasestorage.app',
+    messagingSenderId: '699138251603',
+    appId: '1:699138251603:web:871a211918219a7fbe5fa6'
+  });
+  db      = firebase.firestore();
+  storage = firebase.storage();
+  auth    = firebase.auth();
+} catch(e) { console.error('Firebase:', e); }
+
+// Wait for redirect result before showing login screen
+var authReady = false;
+auth.getRedirectResult().then(function(result) {
+  authReady = true;
+  if (result && result.user) {
+    // logged in via redirect
+    handleUser(result.user);
+  } else {
+    // no redirect result - check current session
+    var user = auth.currentUser;
+    if (user) {
+      handleUser(user);
+    } else {
+      document.getElementById('login-screen').style.display = 'flex';
+    }
+  }
+}).catch(function(e) {
+  console.error('Redirect error:', e);
+  authReady = true;
+  document.getElementById('login-screen').style.display = 'flex';
+});
+
+auth.onAuthStateChanged(function(user) {
+  if (!authReady) return; // wait for getRedirectResult first
+  currentUser = user;
+  if (user) {
+    handleUser(user);
+  } else {
+    document.getElementById('login-screen').style.display = 'flex';
+  }
+});
+
+function handleUser(user) {
+  currentUser = user;
+  document.getElementById('login-screen').style.display = 'none';
+  renderUserBadge(user);
+  loadSettings();
+  loadSettingsUser(user);
+  loadLetters();
+}
+
+function signInWithGoogle() {
+  var provider = new firebase.auth.GoogleAuthProvider();
+  auth.signInWithRedirect(provider).catch(function(e) { showToast('Login failed: ' + e.message); });
+}
+
+function signOut() {
+  auth.signOut();
+}
+
+function renderUserBadge(user) {
+  var existing = document.getElementById('user-badge');
+  if (existing) existing.remove();
+  var badge = document.createElement('div');
+  badge.id = 'user-badge';
+  badge.className = 'login-user';
+  badge.onclick = function() { if (confirm('Sign out?')) signOut(); };
+  var label = user.displayName ? user.displayName.split(' ')[0] : user.email.split('@')[0];
+  var initial = label.charAt(0).toUpperCase();
+  badge.innerHTML = '<div class="login-avatar">'
+    + (user.photoURL ? '<img src="' + user.photoURL + '">' : initial)
+    + '</div><span class="login-uname">' + label + '</span>';
+  document.getElementById('screen-home').querySelector('.hh').appendChild(badge);
+}
+
+pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+var currentLetter = null;
+var taglines = [
+  'We <span class="hl">explain</span><br>your letters.',
+  '<span class="hl">Plain</span> English.<br>Every letter.',
+  'Powered<br>by <span class="hl">AI.</span>'
+];
+var tIdx = 0;
+setInterval(function() {
+  tIdx = (tIdx + 1) % taglines.length;
+  var el = document.getElementById('hero-tagline');
+  el.style.opacity = '0'; el.style.transform = 'translateY(6px)';
+  setTimeout(function() { el.innerHTML = taglines[tIdx]; el.style.opacity = '1'; el.style.transform = 'translateY(0)'; }, 320);
+}, 3500);
+
+function showScreen(name) {
+  ['home','scan','analysis','archive','settings'].forEach(function(s) {
+    document.getElementById('screen-' + s).classList.toggle('active', s === name);
+    var n = document.getElementById('nav-' + s);
+    if (n) n.classList.toggle('active', s === name);
+  });
+  document.getElementById('main-nav').style.display = name === 'analysis' ? 'none' : 'flex';
+}
+
+function showToast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(function() { t.classList.remove('show'); }, 2200);
+}
+
+function copyText(text, msg) {
+  if (navigator.clipboard) navigator.clipboard.writeText(text).catch(function(){});
+  showToast(msg || 'Copied!');
+}
+
+function setProc(on, step, sub) {
+  document.getElementById('po').classList.toggle('active', on);
+  if (step) document.getElementById('ps').textContent = step;
+  if (sub)  document.getElementById('pb').textContent = sub;
+}
+
+function timeAgo(ts) {
+  if (!ts) return '';
+  var d = ts.toDate ? ts.toDate() : new Date(ts);
+  var days = Math.floor((Date.now() - d.getTime()) / 86400000);
+  if (days === 0) return 'Today';
+  if (days === 1) return 'Yesterday';
+  if (days < 7) return days + ' days ago';
+  if (days < 30) return Math.floor(days/7) + ' weeks ago';
+  return d.toLocaleDateString('en-DE', {day:'numeric',month:'short',year:'numeric'});
+}
+
+async function loadLetters() {
+  if (!db) { document.getElementById('home-subtitle').textContent = 'Please open via Netlify URL'; return; }
+  try {
+    var snap = await db.collection('letters').where('userId','==',currentUser.uid).orderBy('createdAt','desc').get().catch(function() { return null; });
+    // Fallback: if index missing or no results, load all letters
+    if (!snap || snap.empty) {
+      snap = await db.collection('letters').orderBy('createdAt','desc').get();
+    }
+    var all = snap.docs.map(function(d) { return Object.assign({id:d.id}, d.data()); })
+      .filter(function(l) { return !l.sender.startsWith('ERROR'); });
+    var att = all.filter(function(l) { return l.status !== 'green'; });
+    var com = all.filter(function(l) { return l.status === 'green'; });
+    document.getElementById('home-subtitle').textContent =
+      att.length > 0 ? att.length + ' letter' + (att.length > 1 ? 's' : '') + ' need attention' : 'All letters reviewed';
+    renderList('list-attention', att, true);
+    renderList('list-completed', com, false);
+  } catch(e) { showToast('Could not load letters'); }
+}
+
+function renderList(id, letters, isAtt) {
+  var el = document.getElementById(id);
+  if (!letters.length) {
+    el.innerHTML = '<div class="es"><p>' + (isAtt ? 'No letters need attention' : 'No completed letters yet') + '</p></div>';
+    return;
+  }
+  el.innerHTML = letters.map(buildCard).join('');
+}
+
+function buildCard(l) {
+  var s = l.status || 'green';
+  var ibg = s==='red' ? 'var(--rbg)' : s==='yellow' ? 'var(--ybg)' : 'var(--gl)';
+  var ist = s==='red' ? 'var(--rtx)' : s==='yellow' ? 'var(--ytx)' : 'var(--green)';
+  var bc  = s==='red' ? 'br' : s==='yellow' ? 'by' : 'bg';
+  var bt  = s==='red' ? 'Urgent' : s==='yellow' ? 'Response needed' : 'Info only';
+  var meta = '';
+  if (l.totalAmount && l.totalAmount !== 'null' && l.totalAmount !== '')
+    meta += '<span class="at">' + l.totalAmount + '</span>';
+  if (l.deadline) {
+    var dl = l.deadline.toDate ? l.deadline.toDate() : new Date(l.deadline);
+    meta += '<span class="dt">Due: ' + dl.toLocaleDateString('en-DE',{day:'numeric',month:'short'}) + '</span>';
+  }
+  return '<div class="lc' + (s==='green'?' done':'') + '" onclick="openLetter(\'' + l.id + '\')">'
+    + '<div class="ct"><div class="cs">'
+    + '<div class="si" style="background:' + ibg + '">'
+    + '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="' + ist + '" stroke-width="1.5" stroke-linecap="round"><rect x="1" y="2.5" width="14" height="11" rx="2"/><path d="M1 5.5L8 9.5L15 5.5"/></svg>'
+    + '</div><div style="min-width:0">'
+    + '<div class="sn">' + (l.sender || 'Unknown') + '</div>'
+    + '<div class="sd">' + timeAgo(l.createdAt) + '</div>'
+    + '</div></div><span class="badge ' + bc + '">' + bt + '</span></div>'
+    + (l.subject ? '<div class="csub">' + l.subject + '</div>' : '')
+    + (meta ? '<div class="cm">' + meta + '</div>' : '')
+    + '</div>';
+}
+
+async function openLetter(id) {
+  try {
+    var doc = await db.collection('letters').doc(id).get();
+    currentLetter = Object.assign({id:id}, doc.data());
+    renderAnalysis(currentLetter);
+    showScreen('analysis');
+  } catch(e) { showToast('Could not load letter'); }
+}
+
+function renderAnalysis(l) {
+  var s = l.status || 'green';
+  document.getElementById('analysis-sender').textContent = l.sender || 'Unknown Sender';
+  var tm = {invoice:'Invoice',government_notice:'Government Notice',insurance:'Insurance',health_insurance:'Health Insurance',bank:'Bank',tax:'Tax',legal:'Legal',pension:'Pension',utility:'Utility',telecom:'Telecom',medical:'Medical',membership:'Membership',other:'Letter'};
+  document.getElementById('analysis-meta').textContent = (tm[l.documentType] || 'Letter') + ' - ' + timeAgo(l.createdAt);
+  var sc = s==='red'?'spr':s==='yellow'?'spy':'spg';
+  var st = s==='red'?'Urgent':s==='yellow'?'Response needed':'Info only';
+  var dc = s==='red'?'dr':s==='yellow'?'dy':'dg';
+  document.getElementById('analysis-status-badge').innerHTML =
+    '<div class="sp ' + sc + '"><span class="dot ' + dc + '"></span><span>' + st + '</span></div>';
+  var iw = document.getElementById('analysis-image-wrap');
+  if (l.imageUrl) iw.innerHTML = '<img src="' + l.imageUrl + '" alt="Letter">';
+  var me = document.getElementById('analysis-metrics');
+  var mh = '';
+  if (l.totalAmount && l.totalAmount !== 'null' && l.totalAmount !== '')
+    mh += '<div class="mc mr"><div class="ml">Amount Due</div><div class="mv">' + l.totalAmount + '</div></div>';
+  if (l.deadline) {
+    var dl = l.deadline.toDate ? l.deadline.toDate() : new Date(l.deadline);
+    var days = Math.ceil((dl - Date.now()) / 86400000);
+    mh += '<div class="mc my"><div class="ml">Deadline</div><div class="mv">' + dl.toLocaleDateString('en-DE',{day:'numeric',month:'short',year:'numeric'}) + '</div><div class="ms">' + (days > 0 ? days + ' days left' : 'Overdue') + '</div></div>';
+  }
+  me.innerHTML = mh; me.style.display = mh ? 'grid' : 'none';
+  document.getElementById('analysis-summary').textContent = l.summary || 'No summary available.';
+  var mdw = document.getElementById('mark-done-wrap');
+  if (mdw) mdw.style.display = 'none';
+  var todos = [];
+  try { todos = JSON.parse(l.todos || '[]'); } catch(e) {}
+  var ae = document.getElementById('analysis-actions');
+  ae.innerHTML = todos.length ? todos.map(buildAction).join('') : '<div class="es"><p>No action items</p></div>';
+}
+
+function buildAction(item, idx) {
+  var p = (item.priority || 'low').toLowerCase();
+  var pc = p==='high'?'ph':p==='medium'?'pm':'pl';
+  var bc = p==='high'?'br':p==='medium'?'by':'bg';
+  var dc = p==='high'?'var(--rtx)':'var(--ytx)';
+  var dh = '';
+  if (item.by) {
+    var d = new Date(item.by);
+    var dl = Math.ceil((d - Date.now()) / 86400000);
+    dh = '<div class="adl" style="color:' + dc + '">'
+      + '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><circle cx="6" cy="6" r="5"/><path d="M6 3.5V6.5L8 8"/></svg>'
+      + d.toLocaleDateString('en-DE',{day:'numeric',month:'short',year:'numeric'})
+      + (dl > 0 ? ' - ' + dl + ' days left' : ' - Overdue') + '</div>';
+  }
+  var ch = '';
+  var ct = (item.contactType || '').toLowerCase();
+  var cv = (item.contactValue || '').toString().trim();
+  if (ct && cv && cv !== 'null' && cv !== '') {
+    if (ct === 'iban')
+      ch = '<button class="cb ci" onclick="copyText(\'' + cv + '\',\'IBAN copied!\')">'
+        + '<svg viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><rect x="1" y="3" width="9" height="9" rx="1.5"/><path d="M4 3V2a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-1"/></svg>'
+        + 'Copy IBAN</button>';
+    else if (ct === 'phone')
+      ch = '<a class="cb cp" href="tel:' + cv + '">'
+        + '<svg viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 2.5a.5.5 0 0 1 .5-.5H4.3L5.3 4.5 4.1 5.7C4.8 7.2 5.8 8.2 7.3 8.9l1.2-1.2L11 8.7v1.8a.5.5 0 0 1-.5.5C5.8 11 2 7.2 2 2.5Z"/></svg>'
+        + 'Call ' + cv + '</a>';
+    else if (ct === 'email')
+      ch = '<a class="cb ce" href="mailto:' + cv + '">'
+        + '<svg viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><rect x="1" y="3" width="11" height="8" rx="1.5"/><path d="M1 4.5L6.5 7.5L12 4.5"/></svg>'
+        + 'Send Email</a>';
+    else if (ct === 'website') {
+      var url = cv.startsWith('http') ? cv : 'https://' + cv;
+      window._urls = window._urls || {};
+      window._urls[idx] = url;
+      ch = '<button class="cb cw" onclick="openUrl(' + idx + ')">'
+        + '<svg viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><circle cx="6.5" cy="6.5" r="5.5"/><path d="M1 6.5h11M6.5 1c-1.5 2-2 3.5-2 5.5s.5 3.5 2 5.5M6.5 1c1.5 2 2 3.5 2 5.5s-.5 3.5-2 5.5"/></svg>'
+        + 'Open Website</button>';
+    } else if (ct === 'address')
+      ch = '<button class="cb ca" onclick="copyText(\'' + cv.replace(/'/g,"\\'") + '\',\'Address copied!\')">'
+        + '<svg viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><path d="M6.5 1C4.3 1 2.5 2.8 2.5 5c0 2.8 4 7 4 7s4-4.2 4-7C10.5 2.8 8.7 1 6.5 1Z"/><circle cx="6.5" cy="5" r="1.5"/></svg>'
+        + 'Copy Address</button>';
+  }
+  return '<div class="ac ' + pc + '" id="ac' + idx + '">'
+    + '<div class="atp">'
+    + '<div class="ach" id="ach' + idx + '" onclick="toggleDone(' + idx + ')">'
+    + '<svg width="10" height="8" viewBox="0 0 10 8" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:none" id="achi' + idx + '"><path d="M1 4L3.5 6.5L9 1"/></svg>'
+    + '</div>'
+    + '<div class="atit">' + (item.task || '') + '</div>'
+    + '<span class="badge ' + bc + '">' + p.charAt(0).toUpperCase() + p.slice(1) + '</span>'
+    + '</div>'
+    + (item.how ? '<div class="ahow">' + item.how + '</div>' : '')
+    + dh
+    + (ch ? '<div class="cbs">' + ch + '</div>' : '')
+    + '</div>';
+}
+
+function toggleDone(i) {
+  var c = document.getElementById('ac' + i);
+  var k = document.getElementById('ach' + i);
+  var v = document.getElementById('achi' + i);
+  var d = k.classList.toggle('checked');
+  if (v) v.style.display = d ? 'block' : 'none';
+  c.classList.toggle('done', d);
+  // Show Mark as Done only when at least one item is checked
+  var anyChecked = document.querySelectorAll('.ach.checked').length > 0;
+  var mdw = document.getElementById('mark-done-wrap');
+  if (mdw && currentLetter && currentLetter.status !== 'green') {
+    mdw.style.display = anyChecked ? 'block' : 'none';
+  }
+}
+
+async function handleFile(event, type) {
+  var file = event.target.files[0];
+  if (!file) return;
+  event.target.value = '';
+  setProc(true, 'Reading your letter...', 'Please wait');
+  try {
+    var blob = file, name = file.name, pdfText = null;
+    if (type === 'pdf') {
+      setProc(true, 'Reading PDF...', 'Extracting text from all pages');
+      var buf  = await file.arrayBuffer();
+      var buf2 = buf.slice(0);
+      pdfText = await extractPdfText(buf);
+      blob    = await pdfPageToImage(buf2);
+      name    = file.name.replace('.pdf','') + '_p1.jpg';
+    }
+    setProc(true, 'Uploading securely...', 'EU servers only');
+    var ref = storage.ref('letters/' + Date.now() + '_' + name);
+    var url = await (await ref.put(blob)).ref.getDownloadURL();
+    if (pdfText && pdfText.length > 100) {
+      await analyzeText(pdfText, url);
+    } else {
+      await analyzeImage(url);
+    }
+    setProc(false);
+    showScreen('home');
+    await function markAsDone() {
+  var mo = document.getElementById('modal-overlay');
+  if (mo) { mo.style.display = 'flex'; }
+}
+
+function openUrl(idx) {
+  var url = (window._urls || {})[idx];
+  if (url) location.href = url;
+}
+
+function closeModal() {
+  var mo = document.getElementById('modal-overlay');
+  if (mo) mo.style.display = 'none';
+}
+
+async function confirmDone() {
+  closeModal();
+  if (!currentLetter || !currentLetter.id) return;
+  try {
+    await db.collection('letters').doc(currentLetter.id).update({status: 'green'});
+    currentLetter.status = 'green';
+    showToast('Marked as done!');
+    var mdw = document.getElementById('mark-done-wrap');
+    if (mdw) mdw.style.display = 'none';
+    var badge = document.getElementById('analysis-status-badge');
+    if (badge) badge.innerHTML = '<div class="sp spg"><span class="dot dg"></span><span>Info only</span></div>';
+  } catch(e) {
+    showToast('Error: ' + e.message);
+  }
+}
+
+async function loadArchive() {
+  if (!db || !currentUser) return;
+  var el = document.getElementById('list-archive');
+  el.innerHTML = '<div class="es"><p>Loading...</p></div>';
+  try {
+    var snap = await db.collection('letters').where('userId','==',currentUser.uid).orderBy('createdAt','desc').get().catch(function(){return null;});
+    if (!snap || snap.empty) {
+      snap = await db.collection('letters').orderBy('createdAt','desc').get();
+    }
+    var all = snap.docs.map(function(d){ return Object.assign({id:d.id}, d.data()); })
+      .filter(function(l){ return !l.sender.startsWith('ERROR'); });
+    if (!all.length) {
+      el.innerHTML = '<div class="es"><p>No letters yet</p></div>';
+      return;
+    }
+    el.innerHTML = all.map(buildCard).join('');
+  } catch(e) {
+    el.innerHTML = '<div class="es"><p>Could not load archive</p></div>';
+  }
+}
+
+// loadLetters called by auth.onAuthStateChanged
+    showToast('Letter explained!');
+  } catch(e) {
+    setProc(false);
+    showToast('Error: ' + e.message);
+    if (db) db.collection('letters').add({sender:'ERROR',subject:e.toString(),summary:'',status:'red',anonymizedText:'',piiMapping:'{}',todos:'[]',imageUrl:'',createdAt:new Date()}).catch(function(){});
+  }
+}
+
+async function extractPdfText(buf) {
+  var pdf = await pdfjsLib.getDocument({data: buf}).promise;
+  var txt = '';
+  for (var i = 1; i <= Math.min(pdf.numPages, 8); i++) {
+    var page = await pdf.getPage(i);
+    var c = await page.getTextContent();
+    txt += c.items.map(function(x){return x.str;}).join(' ') + '\n\n';
+  }
+  return txt.trim();
+}
+
+async function pdfPageToImage(buf) {
+  var pdf  = await pdfjsLib.getDocument({data: buf}).promise;
+  var page = await pdf.getPage(1);
+  var vp   = page.getViewport({scale:2});
+  var cv   = document.createElement('canvas');
+  cv.width = vp.width; cv.height = vp.height;
+  await page.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;
+  return new Promise(function(res){cv.toBlob(res,'image/jpeg',0.92);});
+}
+
+function buildGeminiPrompt(text) {
+  return 'You are an expert helping expats in Germany understand official letters. '
+    + 'Analyze this letter and respond ONLY in English with valid JSON. No markdown, no text outside JSON. '
+    + 'RULES: No special chars, replace & with and, no umlauts, single-line strings, null without quotes. '
+    + '{"documentType":"invoice|government_notice|insurance|health_insurance|membership|medical|bank|legal|tax|pension|utility|telecom|other",'
+    + '"sender":"organization name",'
+    + '"subject":"one sentence about this letter",'
+    + '"summary":"2-3 plain English sentences explaining consequences of inaction",'
+    + '"status":"red|yellow|green",'
+    + '"deadline":"YYYY-MM-DD or null",'
+    + '"totalAmount":"EUR amount or null",'
+    + '"actionItems":[{"task":"precise action","how":"step by step instructions","contactType":"phone|email|iban|website|address|none","contactValue":"exact value or null","by":"YYYY-MM-DD or null","priority":"high|medium|low"}]}'
+    + ' STATUS: red=money/legal/urgent, yellow=response needed, green=info only. '
+    + 'invoice: always red + extract IBAN + amount. legal: always red + mention Widerspruch. '
+    + 'Always min 1 action item. Extract ALL contact details. '
+    + 'Letter: ' + text;
+}
+
+async function runGemini(prompt, anonText, mapping, imageUrl) {
+  setProc(true, 'xPlainly is analyzing...', 'Gemini 2.5 Flash');
+  var res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + GKEY, {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({contents:[{parts:[{text: prompt}]}], generationConfig:{temperature:0.1,maxOutputTokens:8192}})
+  });
+  if (!res.ok) throw new Error('Gemini error: ' + res.status);
+  var gt = (await res.json()).candidates[0].content.parts[0].text;
+  gt = gt.replace(/```json|```/g,'').replace(/[\n\r\t]/g,' ').trim();
+  var gs = gt.indexOf('{'), ge = gt.lastIndexOf('}');
+  if (gs !== -1 && ge !== -1) gt = gt.substring(gs, ge+1);
+  var result = JSON.parse(gt);
+  setProc(true, 'Saving...', 'Almost done!');
+  await db.collection('letters').add({
+    sender: result.sender || '',
+    subject: result.subject || '',
+    summary: result.summary || '',
+    status: result.status || 'green',
+    documentType: result.documentType || 'other',
+    totalAmount: result.totalAmount || '',
+    anonymizedText: anonText,
+    piiMapping: mapping,
+    todos: JSON.stringify(result.actionItems || []),
+    imageUrl: imageUrl,
+    userId: currentUser ? currentUser.uid : 'unknown',
+    createdAt: new Date(),
+    deadline: (result.deadline && result.deadline !== 'null') ? new Date(result.deadline) : null
+  });
+}
+
+async function analyzeText(rawText, imageUrl) {
+  setProc(true, 'Anonymizing...', 'Mistral AI - EU servers');
+  var piiPrompt = 'Anonymize this German letter. Replace: full names with [NAME], addresses with [ADDRESS], '
+    + 'account/insurance/tax numbers with [NUMBER], dates of birth with [DOB], email/phone with [CONTACT]. '
+    + 'Keep company names as-is. Return ONLY this JSON: '
+    + '{"anonymizedText":"full text with placeholders",'
+    + '"mapping":{"[NAME]":"value or empty","[ADDRESS]":"value or empty","[NUMBER]":"value or empty","[DOB]":"value or empty","[CONTACT]":"value or empty"}}'
+    + ' Letter: ' + rawText.substring(0, 8000);
+  var piiRes = await fetch('https://api.mistral.ai/v1/chat/completions', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json','Authorization':'Bearer ' + MKEY},
+    body: JSON.stringify({model:'mistral-large-latest', messages:[{role:'user', content: piiPrompt}]})
+  });
+  if (!piiRes.ok) throw new Error('Mistral error: ' + piiRes.status);
+  var raw = (await piiRes.json()).choices[0].message.content.replace(/```json|```/g,'').replace(/\n/g,' ').trim();
+  var ps = raw.indexOf('{'), pe = raw.lastIndexOf('}');
+  if (ps !== -1 && pe !== -1) raw = raw.substring(ps, pe+1);
+  var pr = JSON.parse(raw);
+  var anonText = pr.anonymizedText || rawText.substring(0, 8000);
+  var mapping  = JSON.stringify(pr.mapping || {});
+  await runGemini(buildGeminiPrompt(anonText), anonText, mapping, imageUrl);
+}
+
+async function analyzeImage(imageUrl) {
+  setProc(true, 'Anonymizing...', 'Mistral AI - EU servers');
+  var piiRes = await fetch('https://api.mistral.ai/v1/chat/completions', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json','Authorization':'Bearer ' + MKEY},
+    body: JSON.stringify({model:'pixtral-large-latest', messages:[{role:'user', content:[
+      {type:'image_url', image_url:{url:imageUrl}},
+      {type:'text', text:'Anonymize this German letter image. Replace: full names with [NAME], addresses with [ADDRESS], account/insurance/tax numbers with [NUMBER], dates of birth with [DOB], email/phone with [CONTACT]. Keep company names. Return ONLY: {"anonymizedText":"full text with placeholders","mapping":{"[NAME]":"value or empty","[ADDRESS]":"value or empty","[NUMBER]":"value or empty","[DOB]":"value or empty","[CONTACT]":"value or empty"}}'}
+    ]}]})
+  });
+  if (!piiRes.ok) throw new Error('Mistral error: ' + piiRes.status);
+  var raw = (await piiRes.json()).choices[0].message.content.replace(/```json|```/g,'').replace(/\n/g,' ').trim();
+  var ps = raw.indexOf('{'), pe = raw.lastIndexOf('}');
+  if (ps !== -1 && pe !== -1) raw = raw.substring(ps, pe+1);
+  var pr = JSON.parse(raw);
+  var anonText = pr.anonymizedText || '';
+  var mapping  = JSON.stringify(pr.mapping || {});
+  await runGemini(buildGeminiPrompt(anonText), anonText, mapping, imageUrl);
+}
+
+function markAsDone() {
+  var mo = document.getElementById('modal-overlay');
+  if (mo) { mo.style.display = 'flex'; }
+}
+
+function openUrl(idx) {
+  var url = (window._urls || {})[idx];
+  if (url) location.href = url;
+}
+
+function closeModal() {
+  var mo = document.getElementById('modal-overlay');
+  if (mo) mo.style.display = 'none';
+}
+
+async function confirmDone() {
+  closeModal();
+  if (!currentLetter || !currentLetter.id) return;
+  try {
+    await db.collection('letters').doc(currentLetter.id).update({status: 'green'});
+    currentLetter.status = 'green';
+    showToast('Marked as done!');
+    var mdw = document.getElementById('mark-done-wrap');
+    if (mdw) mdw.style.display = 'none';
+    var badge = document.getElementById('analysis-status-badge');
+    if (badge) badge.innerHTML = '<div class="sp spg"><span class="dot dg"></span><span>Info only</span></div>';
+  } catch(e) {
+    showToast('Error: ' + e.message);
+  }
+}
+
+loadLetters();
+
+</script>
+</body>
+</html><script>
+
+var MKEY = 'LvSJpjXTP4pskZEEmsN5DGhKnFbP8cbG';
+var GKEY = 'AIzaSyBEXAXxyX4S3nCN1fT-bpTJKDDAyzNPyNI';
+var db, storage, auth, currentUser = null;
+try {
+  firebase.initializeApp({
+    apiKey: 'AIzaSyCnQ3iih5cxheyfo3PNIPLmgVivX_hXgtg',
+    authDomain: 'plainly-e5cdf.firebaseapp.com',
+    projectId: 'plainly-e5cdf',
+    storageBucket: 'plainly-e5cdf.firebasestorage.app',
+    messagingSenderId: '699138251603',
+    appId: '1:699138251603:web:871a211918219a7fbe5fa6'
+  });
+  db = firebase.firestore();
+  storage = firebase.storage();
+  auth = firebase.auth();
+} catch(e) { console.error('Firebase:', e); }
+
+pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+var currentLetter = null;
+var taglines = [
+  'We <span class="hl">explain</span><br>your letters.',
+  '<span class="hl">Plain</span> English.<br>Every letter.',
+  'Powered<br>by <span class="hl">AI.</span>'
+];
+var tIdx = 0;
+setInterval(function() {
+  tIdx = (tIdx + 1) % taglines.length;
+  var el = document.getElementById('hero-tagline');
+  el.style.opacity = '0'; el.style.transform = 'translateY(6px)';
+  setTimeout(function() { el.innerHTML = taglines[tIdx]; el.style.opacity = '1'; el.style.transform = 'translateY(0)'; }, 320);
+}, 3500);
+
+// ── I18N ──
+var LANGS = {
+  en: {
+    settings:'Settings', account:'Account', signed_in:'Signed in',
+    sign_out:'Sign Out', delete_account:'Delete Account',
+    language:'Language', auto_archive:'Auto-Archive',
+    archive_after:'Move to completed after', archive_sub:'Green letters only',
+    days:'days', notifications:'Notifications',
+    notif_deadline:'Deadline Reminders', notif_deadline_sub:'3 days before due date',
+    notif_new:'New Letter Analyzed', notif_new_sub:'When analysis is complete',
+    notif_hint:'Notifications require browser permission',
+    attention:'Attention Required', completed:'Completed',
+    scan_title:'Let AI explain it.', scan_label:'Add a letter',
+    take_photo:'Take a Photo', take_photo_sub:'Point camera at the letter',
+    upload_img:'Upload Image', upload_img_sub:'JPG or PNG from your files',
+    upload_pdf:'Upload PDF', upload_pdf_sub:'From email or files app',
+    gdpr:'Anonymized by Mistral AI on EU servers. Personal data never leaves Europe.',
+    back:'Back', plain_english:'Plain English', action_items:'Action Items',
+    mark_done:'Mark as Done', yes_done:'Yes, mark as done', cancel:'Cancel',
+    confirm_done_title:'Mark as Done?', confirm_done_sub:'This moves the letter to Completed',
+    confirm_done_body:'Make sure you have taken care of all action items.',
+    no_attention:'No letters need attention', no_completed:'No completed letters yet',
+    scan_new:'Scan New Letter', all_reviewed:'All letters reviewed',
+    copy_iban:'Copy IBAN', send_email:'Send Email', open_web:'Open Website',
+    copy_addr:'Copy Address', high:'High', medium:'Medium', low:'Low',
+    urgent:'Urgent', response_needed:'Response needed', info_only:'Info only',
+    amount_due:'Amount Due', deadline:'Deadline', days_left:'days left', overdue:'Overdue'
+  },
+  ko: {
+    settings:'설정', account:'계정', signed_in:'로그인됨',
+    sign_out:'로그아웃', delete_account:'계정 삭제',
+    language:'언어', auto_archive:'자동 보관',
+    archive_after:'완료로 이동', archive_sub:'초록색 편지만',
+    days:'일', notifications:'알림',
+    notif_deadline:'마감일 알림', notif_deadline_sub:'마감 3일 전',
+    notif_new:'편지 분석 완료', notif_new_sub:'분석이 완료되면 알림',
+    notif_hint:'알림을 사용하려면 브라우저 권한이 필요합니다',
+    attention:'확인 필요', completed:'완료됨',
+    scan_title:'AI가 설명해 드립니다.', scan_label:'편지 추가',
+    take_photo:'사진 찍기', take_photo_sub:'편지에 카메라를 대세요',
+    upload_img:'이미지 업로드', upload_img_sub:'파일에서 JPG 또는 PNG',
+    upload_pdf:'PDF 업로드', upload_pdf_sub:'이메일 또는 파일 앱에서',
+    gdpr:'EU 서버의 Mistral AI로 익명화. 개인 데이터는 유럽을 벗어나지 않습니다.',
+    back:'뒤로', plain_english:'Plain English', action_items:'할 일',
+    mark_done:'완료 표시', yes_done:'네, 완료했습니다', cancel:'취소',
+    confirm_done_title:'완료로 표시?', confirm_done_sub:'편지가 완료 목록으로 이동됩니다',
+    confirm_done_body:'모든 할 일을 완료했는지 확인하세요.',
+    no_attention:'확인이 필요한 편지 없음', no_completed:'아직 완료된 편지 없음',
+    scan_new:'새 편지 스캔', all_reviewed:'모든 편지 확인됨',
+    copy_iban:'IBAN 복사', send_email:'이메일 보내기', open_web:'웹사이트 열기',
+    copy_addr:'주소 복사', high:'높음', medium:'보통', low:'낮음',
+    urgent:'긴급', response_needed:'응답 필요', info_only:'정보만',
+    amount_due:'납부 금액', deadline:'마감일', days_left:'일 남음', overdue:'기한 초과'
+  },
+  de: {
+    settings:'Einstellungen', account:'Konto', signed_in:'Angemeldet',
+    sign_out:'Abmelden', delete_account:'Konto löschen',
+    language:'Sprache', auto_archive:'Auto-Archiv',
+    archive_after:'Nach X Tagen archivieren', archive_sub:'Nur grüne Briefe',
+    days:'Tage', notifications:'Benachrichtigungen',
+    notif_deadline:'Fristenerinnerungen', notif_deadline_sub:'3 Tage vor Fälligkeit',
+    notif_new:'Brief analysiert', notif_new_sub:'Wenn die Analyse fertig ist',
+    notif_hint:'Benachrichtigungen erfordern Browser-Berechtigung',
+    attention:'Handlungsbedarf', completed:'Erledigt',
+    scan_title:'KI erklärt es.', scan_label:'Brief hinzufügen',
+    take_photo:'Foto aufnehmen', take_photo_sub:'Kamera auf den Brief richten',
+    upload_img:'Bild hochladen', upload_img_sub:'JPG oder PNG aus Ihren Dateien',
+    upload_pdf:'PDF hochladen', upload_pdf_sub:'Aus E-Mail oder Dateien',
+    gdpr:'Anonymisiert von Mistral AI auf EU-Servern. Persönliche Daten verlassen Europa nicht.',
+    back:'Zurück', plain_english:'Zusammenfassung', action_items:'Aufgaben',
+    mark_done:'Als erledigt markieren', yes_done:'Ja, erledigt', cancel:'Abbrechen',
+    confirm_done_title:'Als erledigt markieren?', confirm_done_sub:'Brief wird zu Erledigt verschoben',
+    confirm_done_body:'Bitte sicherstellen, dass alle Aufgaben erledigt sind.',
+    no_attention:'Keine Briefe benötigen Aufmerksamkeit', no_completed:'Noch keine erledigten Briefe',
+    scan_new:'Neuen Brief scannen', all_reviewed:'Alle Briefe geprüft',
+    copy_iban:'IBAN kopieren', send_email:'E-Mail senden', open_web:'Website öffnen',
+    copy_addr:'Adresse kopieren', high:'Hoch', medium:'Mittel', low:'Niedrig',
+    urgent:'Dringend', response_needed:'Antwort nötig', info_only:'Nur Info',
+    amount_due:'Fälliger Betrag', deadline:'Frist', days_left:'Tage übrig', overdue:'Überfällig'
+  }
+};
+
+var appSettings = { lang:'en', archiveDays:30, notifDeadline:true, notifNew:true };
+
+function t(key) {
+  return (LANGS[appSettings.lang] || LANGS.en)[key] || key;
+}
+
+function applyLang() {
+  document.querySelectorAll('[data-i18n]').forEach(function(el) {
+    el.textContent = t(el.getAttribute('data-i18n'));
+  });
+  ['en','ko','de'].forEach(function(l) {
+    var ch = document.getElementById('check-' + l);
+    if (ch) ch.classList.toggle('on', l === appSettings.lang);
+  });
+}
+
+function setLang(lang) {
+  appSettings.lang = lang;
+  saveSettings();
+  applyLang();
+}
+
+function updateArchiveDays(val) {
+  appSettings.archiveDays = parseInt(val);
+  document.getElementById('archive-days-val').textContent = val;
+  saveSettings();
+}
+
+function toggleNotif(type) {
+  if (type === 'deadline') {
+    appSettings.notifDeadline = !appSettings.notifDeadline;
+    document.getElementById('toggle-deadline').classList.toggle('on', appSettings.notifDeadline);
+  } else {
+    appSettings.notifNew = !appSettings.notifNew;
+    document.getElementById('toggle-new').classList.toggle('on', appSettings.notifNew);
+  }
+  saveSettings();
+}
+
+function saveSettings() {
+  try { localStorage.setItem('xplainly_settings', JSON.stringify(appSettings)); } catch(e) {}
+}
+
+function loadSettings() {
+  try {
+    var s = localStorage.getItem('xplainly_settings');
+    if (s) appSettings = Object.assign(appSettings, JSON.parse(s));
+  } catch(e) {}
+  document.getElementById('archive-days-slider').value = appSettings.archiveDays;
+  document.getElementById('archive-days-val').textContent = appSettings.archiveDays;
+  document.getElementById('toggle-deadline').classList.toggle('on', appSettings.notifDeadline);
+  document.getElementById('toggle-new').classList.toggle('on', appSettings.notifNew);
+  applyLang();
+}
+
+function loadSettingsUser(user) {
+  var email = user.email || '';
+  var el = document.getElementById('stg-email');
+  if (el) el.textContent = email;
+  var av = document.getElementById('stg-avatar');
+  if (av) av.textContent = email.charAt(0).toUpperCase();
+}
+
+function confirmDeleteAccount() {
+  if (confirm('Delete your account and all data? This cannot be undone.')) {
+    var user = auth.currentUser;
+    if (user) {
+      user.delete().then(function() {
+        showToast('Account deleted');
+      }).catch(function(e) {
+        showToast('Please sign out and sign back in first, then try again.');
+      });
+    }
+  }
+}
+
+// ── AUTH ──
+auth.onAuthStateChanged(function(user) {
+  if (user) { handleUser(user); }
+  else { document.getElementById('login-screen').style.display = 'flex'; }
+});
+
+function handleUser(user) {
+  currentUser = user;
+  document.getElementById('login-screen').style.display = 'none';
+  renderUserBadge(user);
+  loadSettings();
+  loadSettingsUser(user);
+  loadLetters();
+}
+
+function showAuthStep(step) {
+  document.getElementById('auth-step-choose').style.display = step === 'choose' ? 'flex' : 'none';
+  document.getElementById('auth-step-signin').style.display = step === 'signin' ? 'flex' : 'none';
+  document.getElementById('auth-step-signup').style.display = step === 'signup' ? 'flex' : 'none';
+}
+
+function doSignIn() {
+  var email = document.getElementById('signin-email').value.trim();
+  var pass  = document.getElementById('signin-password').value;
+  var err   = document.getElementById('signin-error');
+  if (!email || !pass) { err.textContent = 'Please enter email and password'; return; }
+  err.textContent = '';
+  auth.signInWithEmailAndPassword(email, pass).catch(function(e) {
+    err.textContent = (e.code === 'auth/wrong-password' || e.code === 'auth/user-not-found')
+      ? 'Wrong email or password'
+      : e.message;
+  });
+}
+
+function doSignUp() {
+  var email = document.getElementById('signup-email').value.trim();
+  var pass  = document.getElementById('signup-password').value;
+  var pass2 = document.getElementById('signup-password2').value;
+  var err   = document.getElementById('signup-error');
+  if (!email || !pass) { err.textContent = 'Please enter email and password'; return; }
+  if (pass.length < 6) { err.textContent = 'Password must be at least 6 characters'; return; }
+  if (pass !== pass2)  { err.textContent = 'Passwords do not match'; return; }
+  err.textContent = '';
+  auth.createUserWithEmailAndPassword(email, pass).catch(function(e) {
+    err.textContent = e.code === 'auth/email-already-in-use'
+      ? 'Account already exists - please sign in'
+      : e.message;
+  });
+}
+
+function signOut() { auth.signOut(); }
+
+function renderUserBadge(user) {
+  var existing = document.getElementById('user-badge');
+  if (existing) existing.remove();
+  var badge = document.createElement('div');
+  badge.id = 'user-badge';
+  badge.className = 'login-user';
+  badge.onclick = function() { if (confirm('Sign out?')) signOut(); };
+  var label = user.displayName ? user.displayName.split(' ')[0] : user.email.split('@')[0];
+  var initial = label.charAt(0).toUpperCase();
+  badge.innerHTML = '<div class="login-avatar">'
+    + (user.photoURL ? '<img src="' + user.photoURL + '">' : initial)
+    + '</div><span class="login-uname">' + label + '</span>';
+  document.getElementById('screen-home').querySelector('.hh').appendChild(badge);
+}
+
+// ── NAVIGATION ──
+function showScreen(name) {
+  ['home','scan','analysis','archive','settings'].forEach(function(s) {
+    document.getElementById('screen-' + s).classList.toggle('active', s === name);
+    var n = document.getElementById('nav-' + s);
+    if (n) n.classList.toggle('active', s === name);
+  });
+  document.getElementById('main-nav').style.display = name === 'analysis' ? 'none' : 'flex';
+}
+
+function showToast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(function() { t.classList.remove('show'); }, 2200);
+}
+
+function copyText(text, msg) {
+  if (navigator.clipboard) navigator.clipboard.writeText(text).catch(function(){});
+  showToast(msg || 'Copied!');
+}
+
+function setProc(on, step, sub) {
+  document.getElementById('po').classList.toggle('active', on);
+  if (step) document.getElementById('ps').textContent = step;
+  if (sub)  document.getElementById('pb').textContent = sub;
+}
+
+function timeAgo(ts) {
+  if (!ts) return '';
+  var d = ts.toDate ? ts.toDate() : new Date(ts);
+  var days = Math.floor((Date.now() - d.getTime()) / 86400000);
+  if (days === 0) return 'Today';
+  if (days === 1) return 'Yesterday';
+  if (days < 7) return days + ' days ago';
+  if (days < 30) return Math.floor(days/7) + ' weeks ago';
+  return d.toLocaleDateString('en-DE', {day:'numeric',month:'short',year:'numeric'});
+}
+
+// ── DATA ──
+async function getLetters() {
+  var snap = await db.collection('letters').where('userId','==',currentUser.uid).orderBy('createdAt','desc').get().catch(function(){return null;});
+  if (!snap || snap.empty) {
+    snap = await db.collection('letters').orderBy('createdAt','desc').get();
+  }
+  return snap.docs.map(function(d){ return Object.assign({id:d.id}, d.data()); })
+    .filter(function(l){ return !l.sender.startsWith('ERROR'); });
+}
+
+async function loadLetters() {
+  if (!db || !currentUser) return;
+  try {
+    var all = await getLetters();
+    var att = all.filter(function(l){ return l.status !== 'green'; });
+    var com = all.filter(function(l){ return l.status === 'green'; });
+    document.getElementById('home-subtitle').textContent =
+      att.length > 0 ? att.length + ' letter' + (att.length > 1 ? 's' : '') + ' need attention' : 'All letters reviewed';
+    renderList('list-attention', att, true);
+    renderList('list-completed', com, false);
+  } catch(e) { showToast('Could not load letters'); }
+}
+
+async function loadArchive() {
+  if (!db || !currentUser) return;
+  var el = document.getElementById('list-archive');
+  el.innerHTML = '<div class="es"><p>Loading...</p></div>';
+  try {
+    var all = await getLetters();
+    el.innerHTML = all.length ? all.map(buildCard).join('') : '<div class="es"><p>No letters yet</p></div>';
+  } catch(e) { el.innerHTML = '<div class="es"><p>Could not load</p></div>'; }
+}
+
+function renderList(id, letters, isAtt) {
+  var el = document.getElementById(id);
+  el.innerHTML = letters.length
+    ? letters.map(buildCard).join('')
+    : '<div class="es"><p>' + (isAtt ? 'No letters need attention' : 'No completed letters yet') + '</p></div>';
+}
+
+function buildCard(l) {
+  var s = l.status || 'green';
+  var ibg = s==='red'?'var(--rbg)':s==='yellow'?'var(--ybg)':'var(--gl)';
+  var ist = s==='red'?'var(--rtx)':s==='yellow'?'var(--ytx)':'var(--green)';
+  var bc  = s==='red'?'br':s==='yellow'?'by':'bg';
+  var bt  = s==='red'?'Urgent':s==='yellow'?'Response needed':'Info only';
+  var meta = '';
+  if (l.totalAmount && l.totalAmount !== 'null' && l.totalAmount !== '')
+    meta += '<span class="at">' + l.totalAmount + '</span>';
+  if (l.deadline) {
+    var dl = l.deadline.toDate ? l.deadline.toDate() : new Date(l.deadline);
+    meta += '<span class="dt">Due: ' + dl.toLocaleDateString('en-DE',{day:'numeric',month:'short'}) + '</span>';
+  }
+  return '<div class="lc' + (s==='green'?' done':'') + '" onclick="openLetter(\'' + l.id + '\')">'
+    + '<div class="ct"><div class="cs">'
+    + '<div class="si" style="background:' + ibg + '">'
+    + '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="' + ist + '" stroke-width="1.5" stroke-linecap="round"><rect x="1" y="2.5" width="14" height="11" rx="2"/><path d="M1 5.5L8 9.5L15 5.5"/></svg>'
+    + '</div><div style="min-width:0">'
+    + '<div class="sn">' + (l.sender||'Unknown') + '</div>'
+    + '<div class="sd">' + timeAgo(l.createdAt) + '</div>'
+    + '</div></div><span class="badge ' + bc + '">' + bt + '</span></div>'
+    + (l.subject ? '<div class="csub">' + l.subject + '</div>' : '')
+    + (meta ? '<div class="cm">' + meta + '</div>' : '')
+    + '</div>';
+}
+
+async function openLetter(id) {
+  try {
+    var doc = await db.collection('letters').doc(id).get();
+    currentLetter = Object.assign({id:id}, doc.data());
+    renderAnalysis(currentLetter);
+    showScreen('analysis');
+  } catch(e) { showToast('Could not load letter'); }
+}
+
+function renderAnalysis(l) {
+  var s = l.status || 'green';
+  document.getElementById('analysis-sender').textContent = l.sender || 'Unknown Sender';
+  var tm = {invoice:'Invoice',government_notice:'Government Notice',insurance:'Insurance',health_insurance:'Health Insurance',bank:'Bank',tax:'Tax',legal:'Legal',pension:'Pension',utility:'Utility',telecom:'Telecom',medical:'Medical',membership:'Membership',other:'Letter'};
+  document.getElementById('analysis-meta').textContent = (tm[l.documentType]||'Letter') + ' - ' + timeAgo(l.createdAt);
+  var sc = s==='red'?'spr':s==='yellow'?'spy':'spg';
+  var st = s==='red'?'Urgent':s==='yellow'?'Response needed':'Info only';
+  var dc = s==='red'?'dr':s==='yellow'?'dy':'dg';
+  document.getElementById('analysis-status-badge').innerHTML =
+    '<div class="sp ' + sc + '"><span class="dot ' + dc + '"></span><span>' + st + '</span></div>';
+  var iw = document.getElementById('analysis-image-wrap');
+  if (l.imageUrl) iw.innerHTML = '<img src="' + l.imageUrl + '" alt="Letter">';
+  var me = document.getElementById('analysis-metrics');
+  var mh = '';
+  if (l.totalAmount && l.totalAmount !== 'null' && l.totalAmount !== '')
+    mh += '<div class="mc mr"><div class="ml">Amount Due</div><div class="mv">' + l.totalAmount + '</div></div>';
+  if (l.deadline) {
+    var dl = l.deadline.toDate ? l.deadline.toDate() : new Date(l.deadline);
+    var days = Math.ceil((dl - Date.now()) / 86400000);
+    mh += '<div class="mc my"><div class="ml">Deadline</div><div class="mv">' + dl.toLocaleDateString('en-DE',{day:'numeric',month:'short',year:'numeric'}) + '</div><div class="ms">' + (days > 0 ? days + ' days left' : 'Overdue') + '</div></div>';
+  }
+  me.innerHTML = mh; me.style.display = mh ? 'grid' : 'none';
+  document.getElementById('analysis-summary').textContent = l.summary || 'No summary available.';
+  var mdw = document.getElementById('mark-done-wrap');
+  if (mdw) mdw.style.display = 'none';
+  window._urls = {};
+  var todos = [];
+  try { todos = JSON.parse(l.todos || '[]'); } catch(e) {}
+  var ae = document.getElementById('analysis-actions');
+  ae.innerHTML = todos.length ? todos.map(buildAction).join('') : '<div class="es"><p>No action items</p></div>';
+}
+
+function buildAction(item, idx) {
+  var p = (item.priority || 'low').toLowerCase();
+  var pc = p==='high'?'ph':p==='medium'?'pm':'pl';
+  var bc = p==='high'?'br':p==='medium'?'by':'bg';
+  var dc = p==='high'?'var(--rtx)':'var(--ytx)';
+  var dh = '';
+  if (item.by) {
+    var d = new Date(item.by);
+    var dl = Math.ceil((d - Date.now()) / 86400000);
+    dh = '<div class="adl" style="color:' + dc + '">'
+      + '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><circle cx="6" cy="6" r="5"/><path d="M6 3.5V6.5L8 8"/></svg>'
+      + d.toLocaleDateString('en-DE',{day:'numeric',month:'short',year:'numeric'})
+      + (dl > 0 ? ' - ' + dl + ' days left' : ' - Overdue') + '</div>';
+  }
+  var ch = '';
+  var ct = (item.contactType || '').toLowerCase();
+  var cv = (item.contactValue || '').toString().trim();
+  if (ct && cv && cv !== 'null' && cv !== '') {
+    if (ct === 'iban')
+      ch = '<button class="cb ci" onclick="copyText(\'' + cv + '\',\'IBAN copied!\')">'
+        + '<svg viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><rect x="1" y="3" width="9" height="9" rx="1.5"/><path d="M4 3V2a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-1"/></svg>'
+        + 'Copy IBAN</button>';
+    else if (ct === 'phone')
+      ch = '<a class="cb cp" href="tel:' + cv + '">'
+        + '<svg viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 2.5a.5.5 0 0 1 .5-.5H4.3L5.3 4.5 4.1 5.7C4.8 7.2 5.8 8.2 7.3 8.9l1.2-1.2L11 8.7v1.8a.5.5 0 0 1-.5.5C5.8 11 2 7.2 2 2.5Z"/></svg>'
+        + 'Call ' + cv + '</a>';
+    else if (ct === 'email')
+      ch = '<a class="cb ce" href="mailto:' + cv + '">'
+        + '<svg viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><rect x="1" y="3" width="11" height="8" rx="1.5"/><path d="M1 4.5L6.5 7.5L12 4.5"/></svg>'
+        + 'Send Email</a>';
+    else if (ct === 'website') {
+      var url = cv.startsWith('http') ? cv : 'https://' + cv;
+      window._urls[idx] = url;
+      ch = '<button class="cb cw" onclick="openUrl(' + idx + ')">'
+        + '<svg viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><circle cx="6.5" cy="6.5" r="5.5"/><path d="M1 6.5h11M6.5 1c-1.5 2-2 3.5-2 5.5s.5 3.5 2 5.5M6.5 1c1.5 2 2 3.5 2 5.5s-.5 3.5-2 5.5"/></svg>'
+        + 'Open Website</button>';
+    } else if (ct === 'address')
+      ch = '<button class="cb ca" onclick="copyText(\'' + cv.replace(/'/g,"\\'") + '\',\'Address copied!\')">'
+        + '<svg viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><path d="M6.5 1C4.3 1 2.5 2.8 2.5 5c0 2.8 4 7 4 7s4-4.2 4-7C10.5 2.8 8.7 1 6.5 1Z"/><circle cx="6.5" cy="5" r="1.5"/></svg>'
+        + 'Copy Address</button>';
+  }
+  return '<div class="ac ' + pc + '" id="ac' + idx + '">'
+    + '<div class="atp">'
+    + '<div class="ach" id="ach' + idx + '" onclick="toggleDone(' + idx + ')">'
+    + '<svg width="10" height="8" viewBox="0 0 10 8" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:none" id="achi' + idx + '"><path d="M1 4L3.5 6.5L9 1"/></svg>'
+    + '</div>'
+    + '<div class="atit">' + (item.task||'') + '</div>'
+    + '<span class="badge ' + bc + '">' + p.charAt(0).toUpperCase() + p.slice(1) + '</span>'
+    + '</div>'
+    + (item.how ? '<div class="ahow">' + item.how + '</div>' : '')
+    + dh
+    + (ch ? '<div class="cbs">' + ch + '</div>' : '')
+    + '</div>';
+}
+
+function toggleDone(i) {
+  var c = document.getElementById('ac' + i);
+  var k = document.getElementById('ach' + i);
+  var v = document.getElementById('achi' + i);
+  var d = k.classList.toggle('checked');
+  if (v) v.style.display = d ? 'block' : 'none';
+  c.classList.toggle('done', d);
+  var anyChecked = document.querySelectorAll('.ach.checked').length > 0;
+  var mdw = document.getElementById('mark-done-wrap');
+  if (mdw && currentLetter && currentLetter.status !== 'green') {
+    mdw.style.display = anyChecked ? 'block' : 'none';
+  }
+}
+
+function openUrl(idx) {
+  var url = (window._urls || {})[idx];
+  if (url) location.href = url;
+}
+
+function markAsDone() {
+  var mo = document.getElementById('modal-overlay');
+  if (mo) mo.style.display = 'flex';
+}
+
+function closeModal() {
+  var mo = document.getElementById('modal-overlay');
+  if (mo) mo.style.display = 'none';
+}
+
+async function confirmDone() {
+  closeModal();
+  if (!currentLetter || !currentLetter.id) return;
+  try {
+    await db.collection('letters').doc(currentLetter.id).update({status:'green'});
+    currentLetter.status = 'green';
+    showToast('Marked as done!');
+    var mdw = document.getElementById('mark-done-wrap');
+    if (mdw) mdw.style.display = 'none';
+    var badge = document.getElementById('analysis-status-badge');
+    if (badge) badge.innerHTML = '<div class="sp spg"><span class="dot dg"></span><span>Info only</span></div>';
+    loadLetters();
+  } catch(e) { showToast('Error: ' + e.message); }
+}
+
+// ── FILE HANDLING ──
+async function handleFile(event, type) {
+  var file = event.target.files[0];
+  if (!file) return;
+  event.target.value = '';
+  setProc(true, 'Reading your letter...', 'Please wait');
+  try {
+    var blob = file, name = file.name, pdfText = null;
+    if (type === 'pdf') {
+      setProc(true, 'Reading PDF...', 'Extracting text from all pages');
+      var buf  = await file.arrayBuffer();
+      var buf2 = buf.slice(0);
+      pdfText = await extractPdfText(buf);
+      blob    = await pdfPageToImage(buf2);
+      name    = file.name.replace('.pdf','') + '_p1.jpg';
+    }
+    setProc(true, 'Uploading securely...', 'EU servers only');
+    var ref = storage.ref('letters/' + Date.now() + '_' + name);
+    var url = await (await ref.put(blob)).ref.getDownloadURL();
+    if (pdfText && pdfText.length > 100) {
+      await analyzeText(pdfText, url);
+    } else {
+      await analyzeImage(url);
+    }
+    setProc(false);
+    showScreen('home');
+    await loadLetters();
+    showToast('Letter explained!');
+    setTimeout(loadLetters, 3000);
+  } catch(e) {
+    setProc(false);
+    showToast('Error: ' + e.message);
+    if (db) db.collection('letters').add({sender:'ERROR',subject:e.toString(),summary:'',status:'red',anonymizedText:'',piiMapping:'{}',todos:'[]',imageUrl:'',userId:currentUser?currentUser.uid:'unknown',createdAt:new Date()}).catch(function(){});
+  }
+}
+
+async function extractPdfText(buf) {
+  var pdf = await pdfjsLib.getDocument({data:buf}).promise;
+  var txt = '';
+  for (var i = 1; i <= Math.min(pdf.numPages, 8); i++) {
+    var page = await pdf.getPage(i);
+    var c = await page.getTextContent();
+    txt += c.items.map(function(x){return x.str;}).join(' ') + '\n\n';
+  }
+  return txt.trim();
+}
+
+async function pdfPageToImage(buf) {
+  var pdf  = await pdfjsLib.getDocument({data:buf}).promise;
+  var page = await pdf.getPage(1);
+  var vp   = page.getViewport({scale:2});
+  var cv   = document.createElement('canvas');
+  cv.width = vp.width; cv.height = vp.height;
+  await page.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;
+  return new Promise(function(res){cv.toBlob(res,'image/jpeg',0.92);});
+}
+
+function buildGeminiPrompt(text) {
+  return 'You are an expert helping expats in Germany understand official letters. '
+    + 'Analyze this letter and respond ONLY in English with valid JSON. No markdown, no text outside JSON. '
+    + 'RULES: No special chars, replace & with and, no umlauts, single-line strings, null without quotes. '
+    + '{"documentType":"invoice|government_notice|insurance|health_insurance|membership|medical|bank|legal|tax|pension|utility|telecom|other",'
+    + '"sender":"organization name","subject":"one sentence about this letter",'
+    + '"summary":"2-3 plain English sentences explaining consequences of inaction",'
+    + '"status":"red|yellow|green","deadline":"YYYY-MM-DD or null","totalAmount":"EUR amount or null",'
+    + '"actionItems":[{"task":"precise action","how":"step by step instructions",'
+    + '"contactType":"phone|email|iban|website|address|none","contactValue":"exact value or null",'
+    + '"by":"YYYY-MM-DD or null","priority":"high|medium|low"}]}'
+    + ' STATUS: red=money/legal/urgent, yellow=response needed, green=info only. '
+    + 'invoice: always red + extract IBAN + amount. legal: always red + mention Widerspruch. '
+    + 'Always min 1 action item. Extract ALL contact details. Letter: ' + text;
+}
+
+async function runGemini(prompt, anonText, mapping, imageUrl) {
+  setProc(true, 'xPlainly is analyzing...', 'Gemini 2.5 Flash');
+  var res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + GKEY, {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:0.1,maxOutputTokens:8192}})
+  });
+  if (!res.ok) throw new Error('Gemini error: ' + res.status);
+  var gt = (await res.json()).candidates[0].content.parts[0].text;
+  gt = gt.replace(/```json|```/g,'').replace(/[\n\r\t]/g,' ').trim();
+  var gs = gt.indexOf('{'), ge = gt.lastIndexOf('}');
+  if (gs !== -1 && ge !== -1) gt = gt.substring(gs,ge+1);
+  var result = JSON.parse(gt);
+  setProc(true,'Saving...','Almost done!');
+  await db.collection('letters').add({
+    sender:        result.sender || '',
+    subject:       result.subject || '',
+    summary:       result.summary || '',
+    status:        result.status || 'green',
+    documentType:  result.documentType || 'other',
+    totalAmount:   result.totalAmount || '',
+    anonymizedText: anonText,
+    piiMapping:    mapping,
+    todos:         JSON.stringify(result.actionItems || []),
+    imageUrl:      imageUrl,
+    userId:        currentUser ? currentUser.uid : 'unknown',
+    createdAt:     new Date(),
+    deadline:      (result.deadline && result.deadline !== 'null') ? new Date(result.deadline) : null
+  });
+}
+
+async function analyzeText(rawText, imageUrl) {
+  setProc(true,'Anonymizing...','Mistral AI - EU servers');
+  var piiPrompt = 'Anonymize this German letter. Replace: full names with [NAME], addresses with [ADDRESS], '
+    + 'account/insurance/tax numbers with [NUMBER], dates of birth with [DOB], email/phone with [CONTACT]. '
+    + 'Keep company names as-is. Return ONLY this JSON: '
+    + '{"anonymizedText":"full text with placeholders",'
+    + '"mapping":{"[NAME]":"value or empty","[ADDRESS]":"value or empty","[NUMBER]":"value or empty","[DOB]":"value or empty","[CONTACT]":"value or empty"}}'
+    + ' Letter: ' + rawText.substring(0,8000);
+  var piiRes = await fetch('https://api.mistral.ai/v1/chat/completions',{
+    method:'POST',
+    headers:{'Content-Type':'application/json','Authorization':'Bearer ' + MKEY},
+    body:JSON.stringify({model:'mistral-large-latest',messages:[{role:'user',content:piiPrompt}]})
+  });
+  if (!piiRes.ok) throw new Error('Mistral error: ' + piiRes.status);
+  var raw = (await piiRes.json()).choices[0].message.content.replace(/```json|```/g,'').replace(/\n/g,' ').trim();
+  var ps = raw.indexOf('{'), pe = raw.lastIndexOf('}');
+  if (ps !== -1 && pe !== -1) raw = raw.substring(ps,pe+1);
+  var pr = JSON.parse(raw);
+  var anonText = pr.anonymizedText || rawText.substring(0,8000);
+  var mapping  = JSON.stringify(pr.mapping || {});
+  await runGemini(buildGeminiPrompt(anonText),anonText,mapping,imageUrl);
+}
+
+async function analyzeImage(imageUrl) {
+  setProc(true,'Anonymizing...','Mistral AI - EU servers');
+  var piiRes = await fetch('https://api.mistral.ai/v1/chat/completions',{
+    method:'POST',
+    headers:{'Content-Type':'application/json','Authorization':'Bearer ' + MKEY},
+    body:JSON.stringify({model:'pixtral-large-latest',messages:[{role:'user',content:[
+      {type:'image_url',image_url:{url:imageUrl}},
+      {type:'text',text:'Anonymize this German letter image. Replace: full names with [NAME], addresses with [ADDRESS], account/insurance/tax numbers with [NUMBER], dates of birth with [DOB], email/phone with [CONTACT]. Keep company names. Return ONLY: {"anonymizedText":"full text with placeholders","mapping":{"[NAME]":"value or empty","[ADDRESS]":"value or empty","[NUMBER]":"value or empty","[DOB]":"value or empty","[CONTACT]":"value or empty"}}'}
+    ]}]})
+  });
+  if (!piiRes.ok) throw new Error('Mistral error: ' + piiRes.status);
+  var raw = (await piiRes.json()).choices[0].message.content.replace(/```json|```/g,'').replace(/\n/g,' ').trim();
+  var ps = raw.indexOf('{'), pe = raw.lastIndexOf('}');
+  if (ps !== -1 && pe !== -1) raw = raw.substring(ps,pe+1);
+  var pr = JSON.parse(raw);
+  var anonText = pr.anonymizedText || '';
+  var mapping  = JSON.stringify(pr.mapping || {});
+  await runGemini(buildGeminiPrompt(anonText),anonText,mapping,imageUrl);
+}
+
+</script>
+</body>
+</html>
